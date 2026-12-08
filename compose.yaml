@@ -151,13 +151,18 @@ services:
   grafana:
     image: grafana/grafana:12.4.4
     depends_on:
-      - prometheus
+      postgres:
+        condition: service_healthy
+      prometheus:
+        condition: service_started
     environment:
+      <<: *market-db
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Создайте .env}
       GF_ANALYTICS_REPORTING_ENABLED: "false"
     volumes:
       - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./infra/grafana/dashboards:/etc/grafana/dashboards:ro
+      - tls:/tls:ro
       - grafana_data:/var/lib/grafana
     ports:
       - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"

@@ -4,6 +4,17 @@
   "schemaVersion": 39,
   "timezone": "browser",
   "refresh": "30s",
+  "links": [
+    {
+      "title": "Прогноз и фактическая цена",
+      "type": "link",
+      "url": "/d/stock-forecast",
+      "icon": "dashboard",
+      "keepTime": false,
+      "includeVars": false,
+      "targetBlank": false
+    }
+  ],
   "panels": [
     {
       "id": 1,

@@ -1,0 +1,116 @@
+{
+  "title": "Прогноз и фактическая цена",
+  "uid": "stock-forecast",
+  "schemaVersion": 39,
+  "timezone": "utc",
+  "refresh": "30s",
+  "time": {
+    "from": "now-30d",
+    "to": "now+7d"
+  },
+  "links": [
+    {
+      "title": "Конвейер котировок",
+      "type": "link",
+      "url": "/d/stock-pipeline",
+      "icon": "dashboard",
+      "keepTime": false,
+      "includeVars": false,
+      "targetBlank": false
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "ticker",
+        "label": "Тикер",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "stock-postgres"
+        },
+        "definition": "SELECT ticker FROM instruments WHERE active UNION SELECT ticker FROM forecast_comparison ORDER BY ticker",
+        "query": "SELECT ticker FROM instruments WHERE active UNION SELECT ticker FROM forecast_comparison ORDER BY ticker",
+        "refresh": 1,
+        "sort": 1,
+        "multi": false,
+        "includeAll": false,
+        "allowCustomValue": false,
+        "options": [],
+        "current": {
+          "selected": true,
+          "text": "AAPL",
+          "value": "AAPL"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Прогноз и фактическая цена",
+      "type": "timeseries",
+      "gridPos": {"x": 0, "y": 0, "w": 24, "h": 12},
+      "datasource": {"type": "postgres", "uid": "stock-postgres"},
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "stock-postgres"},
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT DISTINCT ON (forecast_date)\n  forecast_date::timestamp AT TIME ZONE 'UTC' AS \"time\",\n  predicted_close AS \"Прогноз\",\n  actual_close AS \"Фактическая цена\"\nFROM forecast_comparison\nWHERE ticker = ${ticker:sqlstring}\nORDER BY forecast_date, issued_at DESC, model_version DESC",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "spanNulls": false,
+            "showPoints": "always",
+            "pointSize": 6,
+            "axisLabel": "Цена, USD"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {"id": "byType", "options": "time"},
+            "properties": [
+              {"id": "unit", "value": "time:YYYY-MM-DD"}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Прогноз"},
+            "properties": [
+              {"id": "color", "value": {"mode": "fixed", "fixedColor": "orange"}},
+              {"id": "custom.lineStyle", "value": {"fill": "dash", "dash": [8, 4]}}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Фактическая цена"},
+            "properties": [
+              {"id": "color", "value": {"mode": "fixed", "fixedColor": "blue"}},
+              {"id": "custom.lineStyle", "value": {"fill": "solid"}}
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    }
+  ]
+}

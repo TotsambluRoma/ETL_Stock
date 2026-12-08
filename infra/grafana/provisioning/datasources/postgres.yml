@@ -1,0 +1,17 @@
+apiVersion: 1
+datasources:
+  - name: PostgreSQL
+    uid: stock-postgres
+    type: postgres
+    access: proxy
+    url: postgres:5432
+    user: market
+    secureJsonData:
+      password: $PIPELINE_DB_PASSWORD
+    jsonData:
+      database: market
+      sslmode: verify-full
+      tlsConfigurationMethod: file-path
+      sslRootCertFile: /tls/generated/ca.crt
+      postgresVersion: 1500
+      timescaledb: false
